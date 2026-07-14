@@ -15,6 +15,17 @@ Repo Context MCP instead owns a narrower translation layer:
 
 The client still reasons and requests actions. The server makes the inputs stable and inspectable.
 
+## Why MCP instead of only a skill
+
+A skill can tell one coding client how to orient itself. An MCP server gives any compatible client the same
+validated operations and structured results. The boundary is implemented once, tested at the protocol
+layer, and remains independent of a model's prompt-following quality.
+
+This server is not an MCP gateway. It is one local stdio server that can be registered directly with a host
+or cataloged behind an organization's gateway. The artifact demonstrates server authoring and a
+gateway-compatible contract without pretending to implement fleet routing, authentication, or policy
+centralization.
+
 ## Why path signals are deterministic
 
 An authorization file does not prove an authorization defect. It does prove that a security review lens is
@@ -38,3 +49,6 @@ Potential additions must preserve the read-only boundary. Reasonable candidates 
 parsers, resource templates for allowlisted instructions, and client-provided MCP roots. Arbitrary source
 reads, project command execution, or remote HTTP transport require a new security review and should not be
 smuggled in as convenience features.
+
+The package includes official MCP Registry metadata, but registry publication does not change its local
+trust model. The registry distributes metadata; the npm package remains the executable artifact.

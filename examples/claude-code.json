@@ -2,7 +2,7 @@
   "mcpServers": {
     "repo-context": {
       "command": "npx",
-      "args": ["-y", "github:tylerkleeberger/repo-context-mcp", "--root", "."]
+      "args": ["-y", "@tylerkleeberger/repo-context-mcp", "--root", "."]
     }
   }
 }

@@ -42,7 +42,7 @@ is trusted to choose an appropriate root.
 | Arbitrary file exfiltration | Only instruction names and discovered manifests are readable | Those allowlisted files can still contain sensitive prose |
 | Credential leakage from allowed files | Regex redaction for common tokens, assignments, private keys, and connection URIs | Novel secret formats or credentials embedded in ordinary prose |
 | Prompt injection in repository instructions | Server instructions explicitly mark repository content untrusted; server exposes no action or network tool | A permissive MCP host may still let malicious prose influence other tools |
-| Shell injection through `baseRef` | Strict ref grammar; `spawnSync` argument arrays; `shell` is never enabled | Git itself remains a complex local parser |
+| Shell injection through `baseRef` | Strict ref grammar; canonical Git executable resolved once from startup PATH; `spawnSync` argument arrays; `shell` is never enabled | The launcher controls startup PATH and Git itself remains a complex local parser |
 | Option injection through a leading dash | Ref grammar rejects leading `-`; verification uses `--end-of-options` | None known for the exposed Git calls |
 | Denial through huge files | 128 KiB file cap, 1 MiB Git buffer, 3-second Git timeout | Repositories with extremely slow filesystem metadata operations |
 | Denial through huge directory trees | Discovery stops after 500 directories or 10,000 entries and ignores common generated directories | Large relevant manifests beyond the cap are omitted |

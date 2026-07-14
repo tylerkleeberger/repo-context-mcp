@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tylerkleeberger/repo-context",
+  "title": "Repo Context",
+  "description": "Read-only repository orientation and change-scope context for AI coding clients.",
+  "repository": {
+    "url": "https://github.com/tylerkleeberger/repo-context-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@tylerkleeberger/repo-context-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

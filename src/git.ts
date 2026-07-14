@@ -1,12 +1,33 @@
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import type { ChangedFile, GitSnapshot } from './types.js';
 
 const REF_PATTERN = /^(?!-)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/;
 const GIT_TIMEOUT_MS = 3_000;
 const MAX_BUFFER_BYTES = 1024 * 1024;
 
+function resolveGitBinary(): string {
+  const executableNames = process.platform === 'win32' ? ['git.exe', 'git.cmd', 'git.bat', 'git'] : ['git'];
+  for (const directory of (process.env['PATH'] ?? '').split(path.delimiter)) {
+    if (!directory) continue;
+    for (const executable of executableNames) {
+      const candidate = path.join(directory, executable);
+      try {
+        fs.accessSync(candidate, fs.constants.X_OK);
+        if (fs.statSync(candidate).isFile()) return fs.realpathSync(candidate);
+      } catch {
+        // Continue until a canonical executable is found.
+      }
+    }
+  }
+  throw new Error('Git executable not found on process startup PATH.');
+}
+
+const GIT_BINARY = resolveGitBinary();
+
 function runGit(root: string, args: string[]): string {
-  const result = spawnSync('git', args, {
+  const result = spawnSync(GIT_BINARY, args, {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: MAX_BUFFER_BYTES,

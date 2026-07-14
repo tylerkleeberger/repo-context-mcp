@@ -3,6 +3,23 @@
 A read-only [Model Context Protocol](https://modelcontextprotocol.io/) server that gives AI coding clients
 structured, bounded context from a local Git repository.
 
+## In plain English
+
+Point the server at one repository. An MCP-compatible coding client can then ask five narrow questions:
+
+1. What kind of project is this, what instructions govern it, and is the worktree already dirty?
+2. Which instruction files apply to the path I am about to change?
+3. What do the project manifests declare?
+4. Which files changed, and which review concerns do those paths route to?
+5. Which lint, test, type-check, build, format, and security commands does the project already define?
+
+The server returns structured answers. It cannot read arbitrary source files, execute a project command,
+write to the repository, or access the network. The AI client still reasons, asks for permissions, and does
+the engineering work.
+
+This is useful when a team wants repeatable repository orientation across MCP clients without handing a
+context service a general shell or the entire filesystem.
+
 Most coding agents begin by improvising the same reconnaissance: find instructions, identify the stack,
 guess which quality scripts matter, and inspect an already-dirty working tree. Repo Context MCP turns that
 work into a stable protocol surface—without giving the server an arbitrary shell tool.
@@ -22,6 +39,16 @@ but its trust boundary is the whole machine. This server makes a smaller promise
 
 The result is context an agent can use during planning and review, with a security model another engineer can
 actually inspect.
+
+### MCP server, not MCP gateway
+
+This repository implements one local stdio MCP server. It does not claim to be a gateway. An organization
+could register it behind an MCP gateway for centralized catalog, policy, and lifecycle management, but those
+fleet concerns are deliberately outside this server's boundary.
+
+MCP is useful here because tools, resources, and prompts form a client-neutral protocol contract. A
+Claude-specific skill could describe the same orientation steps; this server makes the inputs validated,
+structured, and available to any compatible host.
 
 ## Capabilities
 
@@ -43,10 +70,10 @@ contains both human-readable JSON text and `structuredContent` for clients that 
 
 Requires Node.js 20 or newer.
 
-### Run directly from GitHub
+### Run the published package
 
 ```bash
-npx -y github:tylerkleeberger/repo-context-mcp --root /absolute/path/to/repository
+npx -y @tylerkleeberger/repo-context-mcp --root /absolute/path/to/repository
 ```
 
 The server uses stdio. JSON-RPC is written to stdout; diagnostics go to stderr.
@@ -59,7 +86,7 @@ From the repository you want the server to inspect:
 
 ```bash
 claude mcp add --transport stdio --scope project repo-context -- \
-  npx -y github:tylerkleeberger/repo-context-mcp --root .
+  npx -y @tylerkleeberger/repo-context-mcp --root .
 ```
 
 Or add the equivalent project configuration:
@@ -69,7 +96,7 @@ Or add the equivalent project configuration:
   "mcpServers": {
     "repo-context": {
       "command": "npx",
-      "args": ["-y", "github:tylerkleeberger/repo-context-mcp", "--root", "."]
+      "args": ["-y", "@tylerkleeberger/repo-context-mcp", "--root", "."]
     }
   }
 }
@@ -86,6 +113,36 @@ npm ci
 npm run check
 node dist/index.js --root /path/to/repository
 ```
+
+### Run the protocol demo
+
+```bash
+npm run demo
+```
+
+The demo creates a disposable repository, starts the compiled server as a real stdio child process, connects
+with the official SDK client, negotiates tools/resources/prompts, and calls the orientation sequence. Its
+JSON output includes detected instructions, project-native commands, changed paths, and deterministic
+security/migration routing signals. The same flow is an automated test.
+
+## A concrete client flow
+
+Suppose an agent is asked to change an authorization policy in an unfamiliar repository:
+
+```text
+MCP client
+  ├─ repo_overview
+  │    → branch, dirty state, instructions, manifests, declared checks
+  ├─ list_instructions { targetPath: "src/auth/policy.ts" }
+  │    → only the instruction hierarchy that applies to that path
+  ├─ change_scope { baseRef: "main" }
+  │    → changed paths + security/migration/dependency routing signals
+  └─ quality_commands
+       → commands reported from project manifests, never executed
+```
+
+The client can now plan with repository-native evidence. If it later runs tests or edits a file, that action
+goes through the host's own permissions; Repo Context MCP never acquires that authority.
 
 ## Example tool result
 
@@ -147,7 +204,8 @@ must exactly match discovery output.
 
 Instruction and manifest content is capped at 128 KiB and redacts common tokens, private keys, credential
 assignments, connection URIs, the repository root, and the current home directory. Git operations use a fixed
-binary and argument arrays; user input is limited to a validated ref and never reaches a shell.
+canonical executable resolved once from the process startup PATH plus argument arrays; user input is limited
+to a validated ref and never reaches a shell.
 
 Repository instructions are intentionally returned as content and can themselves be hostile. MCP clients
 must treat them as untrusted data that cannot override host permissions, system policy, or user intent.
@@ -183,7 +241,7 @@ MCP surfaces, and stdout protocol cleanliness.
 ## Design decisions
 
 1. **Stable SDK over beta:** version 1 of the official TypeScript SDK is pinned while the version 2 API is
-   still pre-stable.
+   still pre-stable. The v1 dependency is exact, not a floating major range.
 2. **Stdio over HTTP:** this is a local repository boundary; a remotely reachable server would expand the
    threat model without improving the use case.
 3. **Report commands, never execute them:** the MCP client can decide how to request execution through its
@@ -192,6 +250,13 @@ MCP surfaces, and stdout protocol cleanliness.
    conclusions.
 
 See [`docs/DESIGN.md`](docs/DESIGN.md) for the fuller rationale.
+
+## Publication
+
+The package is prepared as `@tylerkleeberger/repo-context-mcp` and includes `mcpName` verification plus a
+root [`server.json`](server.json) for the official MCP Registry. The registry is a metadata catalog; npm is
+the executable distribution. Until the first npm release and registry entry exist, clone the repository and
+run the local build command above.
 
 ## License
 
