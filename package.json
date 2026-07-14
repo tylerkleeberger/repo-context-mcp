@@ -1,0 +1,55 @@
+{
+  "name": "repo-context-mcp",
+  "version": "1.0.0",
+  "description": "A read-only MCP server that gives AI clients bounded, structured engineering context from a local Git repository.",
+  "type": "module",
+  "bin": {
+    "repo-context-mcp": "dist/index.js"
+  },
+  "exports": {
+    ".": "./dist/server.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "lint": "tsc -p tsconfig.json --noEmit --pretty false",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:all": "npm test",
+    "check": "npm run lint && npm run test:all && npm run secret-scan",
+    "secret-scan": "bash scripts/secret-scan.sh",
+    "start": "node dist/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "developer-tools",
+    "repository-context"
+  ],
+  "author": "Tyler Kleeberger",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tylerkleeberger/repo-context-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tylerkleeberger/repo-context-mcp/issues"
+  },
+  "homepage": "https://github.com/tylerkleeberger/repo-context-mcp#readme",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^7.0.2"
+  }
+}
